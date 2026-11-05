@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\MencobaController;
 use App\Http\Controllers\PenyakitController;
+use App\Http\Controllers\UserController;
 
 Auth::routes([
     'register' => false,
@@ -23,6 +24,10 @@ Route::middleware('auth')->group(function () {
     Route::put('/buku/{id}', [BukuController::class, 'update'])->name('buku.update');
 
     Route::get('/penyakit', [PenyakitController::class, 'index']);
+
+        Route::middleware('admin')->group(function () {
+        Route::resource('users', UserController::class)->except('show');
+    });
 });
 
 Route::get('/trying', [MencobaController::class, 'boomesport']);

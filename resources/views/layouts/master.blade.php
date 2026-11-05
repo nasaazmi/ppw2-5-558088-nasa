@@ -25,6 +25,12 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('buku.create') ? 'active' : '' }}" href="{{ route('buku.create') }}">Tambah Buku</a>
                 </li>
+
+                @if (Auth::check() && Auth::user()->level == 'admin')
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">Users</a>
+                </li>
+                @endif
             </ul>
 
             @auth
@@ -48,7 +54,12 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
-
+    @if (Session::has('error'))
+        <div class="alert alert-danger alert-dismissible fade show">
+            {{ Session::get('error') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
     @yield('content')
 </main>
 
