@@ -22,11 +22,11 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('buku.index') ? 'active' : '' }}" href="{{ route('buku.index') }}">Daftar Buku</a>
                 </li>
+                
+                @if (Auth::check() && Auth::user()->level == 'admin')
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('buku.create') ? 'active' : '' }}" href="{{ route('buku.create') }}">Tambah Buku</a>
                 </li>
-
-                @if (Auth::check() && Auth::user()->level == 'admin')
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">Users</a>
                 </li>

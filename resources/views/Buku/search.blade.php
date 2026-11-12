@@ -3,7 +3,7 @@
 @section('content')
 @if (count($data_buku))
     <div class="alert alert-success">
-        Ditemukan <strong>{{ count($data_buku) }}</strong> data dengan kata: <strong>{{ $cari }}</strong>
+        Ditemukan <strong>{{ count($jumlah_buku) }}</strong> data dengan kata: <strong>{{ $cari }}</strong>
     </div>
     @include('buku._tabel')
 @else

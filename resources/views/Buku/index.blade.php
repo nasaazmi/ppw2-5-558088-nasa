@@ -3,7 +3,9 @@
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h4 class="mb-0">Data Buku</h4>
-    <a href="{{ route('buku.create') }}" class="btn btn-primary">+ Tambah Buku</a>
+    @if (Auth::user()->level == 'admin')
+        <a href="{{ route('buku.create') }}" class="btn btn-primary">+ Tambah Buku</a>
+    @endif
 </div>
 
 <form action="{{ route('buku.search') }}" method="get" class="mb-3">

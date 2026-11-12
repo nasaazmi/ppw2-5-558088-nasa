@@ -15,17 +15,13 @@ Auth::routes([
 Route::redirect('/', '/login');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/buku', [BukuController::class, 'index'])->name('buku.index');
     Route::get('/buku/search', [BukuController::class, 'search'])->name('buku.search');
-    Route::get('/buku/create', [BukuController::class, 'create'])->name('buku.create');
-    Route::post('/buku', [BukuController::class, 'store'])->name('buku.store');
-    Route::delete('/buku/{id}', [BukuController::class, 'destroy'])->name('buku.destroy');
-    Route::get('/buku/{id}/edit', [BukuController::class, 'edit'])->name('buku.edit');
-    Route::put('/buku/{id}', [BukuController::class, 'update'])->name('buku.update');
+    Route::resource('buku', BukuController::class)->only('index');
 
     Route::get('/penyakit', [PenyakitController::class, 'index']);
 
-        Route::middleware('admin')->group(function () {
+    Route::middleware('admin')->group(function () {
+        Route::resource('buku', BukuController::class)->except(['index', 'show']);
         Route::resource('users', UserController::class)->except('show');
     });
 });

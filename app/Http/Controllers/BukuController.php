@@ -4,14 +4,22 @@ namespace App\Http\Controllers;
 
 use App\Models\Buku;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class BukuController extends Controller
 {
-    public function __construct()
+    private function rules(): array
     {
-        $this->middleware('auth');
+        return [
+            'judul'      => 'required|string',
+            'penulis'    => 'required|string|max:30',
+            'harga'      => 'required|numeric',
+            'tgl_terbit' => 'required|date',
+            'kategori'   => 'required|in:' . implode(',', Buku::KATEGORI),
+            'cover'      => 'nullable|image|mimes:jpg,png,jpeg|max:2048',
+        ];
     }
-    
+
     public function index()
     {
         $batas = 5;
@@ -31,7 +39,7 @@ class BukuController extends Controller
                          ->orWhere('penulis', 'like', '%' . $cari . '%')
                          ->paginate($batas)
                          ->appends(['kata' => $cari]);
-        $jumlah_buku = $data_buku->count();
+        $jumlah_buku = $data_buku->total();   // total semua hasil, bukan hanya halaman ini
         $no = $batas * ($data_buku->currentPage() - 1);
 
         return view('buku.search', compact('jumlah_buku', 'data_buku', 'no', 'cari'));
@@ -44,53 +52,52 @@ class BukuController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'judul'      => 'required|string',
-            'penulis'    => 'required|string|max:30',
-            'harga'      => 'required|numeric',
-            'tgl_terbit' => 'required|date'
-        ]);
+        $data = $request->validate($this->rules());
 
-        $buku = new Buku();
-        $buku->judul      = $request->judul;
-        $buku->penulis    = $request->penulis;
-        $buku->harga      = $request->harga;
-        $buku->tgl_terbit = $request->tgl_terbit;
-        $buku->save();
+        unset($data['cover']);   // buang objek file, nanti diganti path-nya
+        if ($request->hasFile('cover')) {
+            $data['cover'] = $request->file('cover')->store('covers', 'public');
+        }
 
-        return redirect('/buku')->with('pesan', 'Data Buku Berhasil di Simpan');
+        Buku::create($data);
+
+        return redirect()->route('buku.index')->with('pesan', 'Data Buku Berhasil di Simpan');
     }
 
     public function edit($id)
     {
-        $buku = Buku::find($id);
+        $buku = Buku::findOrFail($id);
         return view('buku.edit', compact('buku'));
     }
 
     public function update(Request $request, $id)
     {
-        $request->validate([
-            'judul'      => 'required|string',
-            'penulis'    => 'required|string|max:30',
-            'harga'      => 'required|numeric',
-            'tgl_terbit' => 'required|date'
-        ]);
+        $buku = Buku::findOrFail($id);
+        $data = $request->validate($this->rules());
 
-        $buku = Buku::find($id);
-        $buku->judul      = $request->judul;
-        $buku->penulis    = $request->penulis;
-        $buku->harga      = $request->harga;
-        $buku->tgl_terbit = $request->tgl_terbit;
-        $buku->save();
+        unset($data['cover']);
+        if ($request->hasFile('cover')) {
+            // cover baru diupload: hapus file lama, simpan yang baru
+            if ($buku->cover) {
+                Storage::disk('public')->delete($buku->cover);
+            }
+            $data['cover'] = $request->file('cover')->store('covers', 'public');
+        }
 
-        return redirect('/buku')->with('pesan', 'Data Buku Berhasil di Update');
+        $buku->update($data);
+
+        return redirect()->route('buku.index')->with('pesan', 'Data Buku Berhasil di Update');
     }
 
     public function destroy($id)
     {
-        $buku = Buku::find($id);
+        $buku = Buku::findOrFail($id);
+
+        if ($buku->cover) {
+            Storage::disk('public')->delete($buku->cover);   // hapus file fisiknya juga
+        }
         $buku->delete();
 
-        return redirect('/buku')->with('pesan', 'Data Buku Berhasil di Hapus');
+        return redirect()->route('buku.index')->with('pesan', 'Data Buku Berhasil di Hapus');
     }
 }
