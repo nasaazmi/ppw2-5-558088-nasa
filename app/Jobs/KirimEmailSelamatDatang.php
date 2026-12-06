@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Mail\SelamatDatangMail;
+use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Mail;
+
+class KirimEmailSelamatDatang implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public $tries = 3; // dicoba ulang maksimal 3 kali jika gagal
+
+    public function __construct(public User $user) {}
+
+    public function handle(): void
+    {
+        Mail::to($this->user->email)->send(new SelamatDatangMail($this->user));
+    }
+}

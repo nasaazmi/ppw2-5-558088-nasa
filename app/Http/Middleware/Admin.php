@@ -12,8 +12,8 @@ class Admin
     public function handle(Request $request, Closure $next): Response
     {
         if (!Auth::check() || Auth::user()->level != 'admin') {
-            return redirect('/buku')->with('error', 'Anda tidak memiliki akses ke halaman ini');
-        }
+return redirect()->route('buku.index')
+    ->with('error', 'Anda tidak memiliki akses ke halaman ini');        }
 
         return $next($request);
     }
